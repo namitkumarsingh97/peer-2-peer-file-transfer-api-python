@@ -8,14 +8,33 @@ import socketio
 import asyncio
 import os
 from aiohttp import web
+from dotenv import load_dotenv
 
-# Create Socket.io server with CORS support
-sio = socketio.AsyncServer(
-    cors_allowed_origins=[
+# Load environment variables
+load_dotenv()
+
+# Get CORS origins from environment or use defaults
+FRONTEND_URLS = os.getenv('FRONTEND_URLS', '').split(',') if os.getenv('FRONTEND_URLS') else []
+FRONTEND_URL = os.getenv('FRONTEND_URL', '')
+
+# Build CORS origins list
+cors_origins = []
+if FRONTEND_URLS and FRONTEND_URLS[0]:  # If FRONTEND_URLS is set
+    cors_origins = [url.strip() for url in FRONTEND_URLS if url.strip()]
+elif FRONTEND_URL:  # If single FRONTEND_URL is set
+    cors_origins = [FRONTEND_URL.strip()]
+else:  # Default origins
+    cors_origins = [
         "http://localhost:5173",
         "https://p2p-file-delta.vercel.app",
         "https://peer-2-peer-file-transfer-api.vercel.app"
-    ],
+    ]
+
+print(f"Allowed CORS origins: {cors_origins}")
+
+# Create Socket.io server with CORS support
+sio = socketio.AsyncServer(
+    cors_allowed_origins=cors_origins,
     async_mode='aiohttp'
 )
 
@@ -156,4 +175,6 @@ app.router.add_get('/', health)
 
 if __name__ == '__main__':
     port = int(os.getenv('PORT', 3001))
+    print(f"Starting server on port {port}")
+    print(f"CORS origins: {cors_origins}")
     web.run_app(app, port=port)

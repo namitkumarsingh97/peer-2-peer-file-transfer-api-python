@@ -26,11 +26,59 @@ python main.py
 
 ## Environment Variables
 
-Create a `.env` file (optional):
+Create a `.env` file in `backend-python` directory:
 
 ```env
+# Server Port
 PORT=3001
+
+# Frontend URLs for CORS (comma-separated)
+FRONTEND_URLS=http://localhost:5173,https://p2p-file-delta.vercel.app
+
+# Or use single URL
+# FRONTEND_URL=https://p2p-file-delta.vercel.app
 ```
+
+**Note:** If you don't create a `.env` file, defaults will be used:
+- Port: `3001`
+- CORS origins: localhost and production URLs
+
+Copy `.env.example` to `.env` and customize:
+```bash
+cp .env.example .env
+```
+
+## Environment Variables Setup
+
+### Local Development
+
+1. Copy the example file:
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Edit `.env` and set your values:
+   ```env
+   PORT=3001
+   FRONTEND_URLS=http://localhost:5173
+   ```
+
+### Production Deployment
+
+On Render/Fly.io/Railway, set environment variables in dashboard:
+
+**Render:**
+- Go to your service → Environment
+- Add: `FRONTEND_URLS` = `https://p2p-file-delta.vercel.app`
+
+**Fly.io:**
+```bash
+flyctl secrets set FRONTEND_URLS="https://p2p-file-delta.vercel.app"
+```
+
+**Railway:**
+- Go to Variables tab
+- Add: `FRONTEND_URLS` = `https://p2p-file-delta.vercel.app`
 
 ## Deployment
 
