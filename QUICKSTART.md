@@ -48,10 +48,12 @@ Render offers free tier perfect for WebSocket apps:
 3. Connect your GitHub repository
 4. Configure:
    - **Name**: `p2p-file-transfer-backend`
-   - **Root Directory**: `backend-python`
+   - **Root Directory**: `backend-python` ⚠️ **Important!**
    - **Environment**: `Python 3`
    - **Build Command**: `pip install -r requirements.txt`
-   - **Start Command**: `python main.py`
+   - **Start Command**: `python main.py` ⚠️ **Copy this exactly!**
+   - **Environment Variables** (optional):
+     - `FRONTEND_URLS` = `https://p2p-file-delta.vercel.app`
 5. Click "Create Web Service"
 
 Render will:
@@ -61,6 +63,8 @@ Render will:
 - Give you a URL like: `https://your-app.onrender.com`
 
 **Note:** Free tier sleeps after 15 min inactivity but wakes automatically.
+
+**See `RENDER_SETUP.md` for detailed step-by-step guide!**
 
 ## Deploy to Fly.io (FREE - Always-On)
 

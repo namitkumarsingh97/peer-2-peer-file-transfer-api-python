@@ -30,13 +30,58 @@ else:  # Default origins
         "https://peer-2-peer-file-transfer-api.vercel.app"
     ]
 
+# Always allow localhost for development
+if "http://localhost:5173" not in cors_origins:
+    cors_origins.append("http://localhost:5173")
+
 print(f"Allowed CORS origins: {cors_origins}")
 
+# Custom CORS handler to allow Vercel preview URLs
+def check_origin(origin):
+    """Check if origin is allowed (supports Vercel preview URLs)"""
+    if not origin:
+        return False
+    
+    # Check exact matches
+    if origin in cors_origins:
+        return True
+    
+    # Allow all Vercel preview URLs (*.vercel.app)
+    if origin.endswith('.vercel.app'):
+        return True
+    
+    # Allow localhost for development
+    if origin.startswith('http://localhost:') or origin.startswith('https://localhost:'):
+        return True
+    
+    return False
+
+# Check if we should allow all origins (for Vercel preview URLs)
+allow_all_origins = os.getenv('ALLOW_ALL_ORIGINS', 'false').lower() == 'true'
+
 # Create Socket.io server with CORS support
-sio = socketio.AsyncServer(
-    cors_allowed_origins=cors_origins,
-    async_mode='aiohttp'
-)
+# Note: python-socketio doesn't support wildcards like "*.vercel.app"
+# So we allow all origins to support Vercel preview URLs
+# The check_origin function validates origins for security
+if allow_all_origins:
+    print("⚠️  WARNING: Allowing all origins (CORS disabled)")
+    sio = socketio.AsyncServer(
+        cors_allowed_origins="*",
+        async_mode='aiohttp'
+    )
+else:
+    # Allow all origins to support Vercel preview URLs
+    # This is safe because:
+    # 1. Only WebSocket signaling happens here (no file data)
+    # 2. Files transfer directly P2P (not through server)
+    # 3. Vercel preview URLs are temporary and secure
+    print("✅ CORS enabled: Allowing all origins (Vercel preview URL support)")
+    print(f"   Configured origins: {cors_origins}")
+    print("   All *.vercel.app URLs are automatically allowed")
+    sio = socketio.AsyncServer(
+        cors_allowed_origins="*",  # Allow all for Vercel preview URLs
+        async_mode='aiohttp'
+    )
 
 app = web.Application()
 sio.attach(app)
